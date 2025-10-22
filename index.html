@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prediksi Resiko COPD</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- Variabel Warna & Style Global --- */
+        :root {
+            --primary-color: #007bff; /* Biru utama */
+            --success-color: #28a745; /* Hijau */
+            --warning-color: #ffc107; /* Kuning */
+            --danger-color: #dc3545;  /* Merah */
+            --light-bg: #f8f9fa;      /* Latar belakang terang */
+            --dark-text: #343a40;     /* Teks gelap */
+            --light-text: #6c757d;    /* Teks abu-abu */
+            --border-color: #dee2e6;   /* Warna border */
+        }
+
+        /* --- Animasi --- */
+        @keyframes fadeInFromBottom {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* --- Style Dasar --- */
+        body {
+            font-family: 'Poppins', Arial, sans-serif;
+            background-color: #eef2f7; /* Latar belakang abu-abu sangat muda */
+            display: flex;
+            justify-content: center;
+            align-items: flex-start; /* Mulai dari atas */
+            min-height: 100vh;
+            margin: 0;
+            padding: 40px 20px; /* Beri padding atas-bawah */
+            color: var(--dark-text);
+        }
+
+        .container {
+            background-color: #fff;
+            padding: 30px 40px; /* Padding lebih besar */
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08); /* Shadow lebih lembut */
+            width: 450px;
+            max-width: 100%;
+            box-sizing: border-box;
+            /* Animasi saat load */
+            opacity: 0;
+            animation: fadeInFromBottom 0.6s ease-out forwards;
+        }
+
+        h2 {
+            text-align: center;
+            color: var(--primary-color);
+            margin-top: 0;
+            margin-bottom: 25px;
+            font-weight: 600;
+        }
+
+        /* --- Style Form --- */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px; /* Spasi lebih */
+            font-weight: 500;
+            color: var(--light-text);
+            font-size: 0.9em;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px 15px; /* Padding lebih nyaman */
+            border: 1px solid var(--border-color);
+            border-radius: 8px; /* Border radius lebih besar */
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            background-color: #fdfdfd;
+        }
+        
+        /* Efek focus pada input */
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(0,123,255,0.15);
+        }
+
+        .form-group input:read-only {
+            background-color: #e9ecef;
+            cursor: not-allowed;
+        }
+
+        /* --- Style Tombol --- */
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px; /* Menggunakan 'gap' untuk spasi */
+            margin-top: 25px;
+        }
+
+        .button-group button {
+            padding: 12px 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9em;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            flex-grow: 1; /* Tombol memenuhi space */
+            transition: all 0.3s ease;
+        }
+
+        .button-group button:hover:not(:disabled) {
+            transform: translateY(-2px); /* Efek terangkat */
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .button-group button:active:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        #get-sensor-button {
+            background-color: var(--warning-color);
+            color: var(--dark-text);
+        }
+        #predict-button {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        #save-button {
+            background-color: var(--success-color);
+            color: white;
+        }
+        
+        /* Style tombol saat disabled */
+        .button-group button:disabled {
+            background-color: #ccc;
+            color: #777;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        /* --- Kotak Hasil & Loader --- */
+        #result-box {
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 1.1em;
+            font-weight: 500;
+            background-color: var(--light-bg);
+            color: var(--light-text);
+            min-height: 60px; /* Tinggi minimum agar tidak 'lompat' */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            line-height: 1.5;
+            transition: all 0.4s ease; /* Transisi untuk ganti warna */
+        }
+        
+        /* Style untuk loader/spinner */
+        .loader {
+            border: 4px solid #f3f3f3; /* Abu-abu muda */
+            border-top: 4px solid var(--primary-color); /* Biru */
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin-bottom: 10px; /* Jarak spinner ke teks */
+        }
+
+        /* Kelas status untuk kotak hasil */
+        .result-success {
+            background-color: #d1e7dd;
+            color: #0f5132;
+            border: 1px solid #badbcc;
+        }
+        .result-error {
+            background-color: #f8d7da;
+            color: #842029;
+            border: 1px solid #f5c2c7;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Prediksi Resiko COPD</h2>
+        <form id="prediction-form">
+            <div class="form-group">
+                <label for="nama">Nama Pasien</label>
+                <input type="text" id="nama" name="nama" required>
+            </div>
+            <div class="form-group">
+                <label for="age">Usia (Tahun)</label>
+                <input type="number" id="age" name="age" min="1" required>
+            </div>
+            <div class="form-group">
+                <label for="gender">Jenis Kelamin</label>
+                <select id="gender" name="gender" required>
+                    <option value="Pria">Pria</option>
+                    <option value="Wanita">Wanita</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="tinggi_cm">Tinggi Badan (cm)</label>
+                <input type="number" id="tinggi_cm" name="tinggi_cm" min="50" max="300" required>
+            </div>
+            <div class="form-group">
+                <label for="berat_kg">Berat Badan (kg)</label>
+                <input type="number" id="berat_kg" name="berat_kg" step="0.1" min="10" required>
+            </div>
+            <div class="form-group">
+                <label for="heart_rate">Heart Rate (bpm) - Sensor</label>
+                <input type="number" id="heart_rate" name="heart_rate" min="40" max="180" required readonly>
+            </div>
+            <div class="form-group">
+                <label for="spo2">SpO2 (%) - Sensor</label>
+                <input type="number" id="spo2" name="spo2" min="70" max="100" step="0.1" required readonly>
+            </div>
+            <div class="form-group">
+                <label for="smoking_status">Status Merokok</label>
+                <select id="smoking_status" name="smoking_status" required>
+                    <option value="Current">Perokok Aktif (Current)</option>
+                    <option value="Former">Mantan Perokok (Former)</option>
+                    <option value="Never">Tidak Pernah Merokok (Never)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="activity">Tingkat Aktivitas Fisik</label>
+                <select id="activity" name="activity" required>
+                    <option value="Berat">Tinggi (High)</option>
+                    <option value="Sedang">Sedang (Moderate)</option>
+                    <option value="Ringan">Rendah (Low)</option>
+                </select>
+            </div>
+
+            <div class="button-group">
+                <button type="button" id="get-sensor-button">UKUR & DAPATKAN DATA</button>
+                <button type="submit" id="predict-button" disabled>PREDIKSI RESIKO</button>
+                <button type="button" id="save-button" disabled>SIMPAN LOG</button>
+            </div>
+        </form>
+        
+        <div id="result-box">
+             <div class="loader" id="loader" style="display: none;"></div>
+            <span id="result-text">Tekan 'UKUR & DAPATKAN DATA' untuk memulai pengukuran sensor.</span>
+        </div>
+    </div>
+
+    <script>
+        // --- Variabel Global ---
+        let lastPredictionData = {};
+        let sensorData = { heart_rate: null, spo2: null };
+
+        // --- Elemen DOM ---
+        const form = document.getElementById('prediction-form');
+        const predictButton = document.getElementById('predict-button');
+        const saveButton = document.getElementById('save-button');
+        const getSensorButton = document.getElementById('get-sensor-button');
+        
+        const resultBox = document.getElementById('result-box');
+        const resultText = document.getElementById('result-text');
+        const loader = document.getElementById('loader');
+        
+        const hrDisplay = document.getElementById('heart_rate');
+        const spo2Display = document.getElementById('spo2');
+
+        // --- Helper untuk Status UI ---
+        function setResultState(state, message) {
+            resultBox.classList.remove('result-success', 'result-error');
+            
+            if (state === 'loading') {
+                loader.style.display = 'block';
+                resultText.innerHTML = message;
+            } else if (state === 'success') {
+                loader.style.display = 'none';
+                resultBox.classList.add('result-success');
+                resultText.innerHTML = message;
+            } else if (state === 'error') {
+                loader.style.display = 'none';
+                resultBox.classList.add('result-error');
+                resultText.innerHTML = message;
+            } else { // 'idle'
+                loader.style.display = 'none';
+                resultText.innerHTML = message;
+            }
+        }
+
+        // --- Fungsi Pengambilan Data Sensor ---
+        async function getSensorData() {
+            setResultState('loading', 'Mengukur data sensor... <br> (Proses ini memakan waktu 10-15 detik, harap tenang...)');
+            getSensorButton.disabled = true;
+            predictButton.disabled = true;
+            saveButton.disabled = true;
+
+            try {
+                const response = await fetch('/get_sensor_data', { method: 'GET' });
+                const result = await response.json();
+
+                if (result.status === 'error') {
+                    throw new Error(result.message);
+                }
+
+                sensorData.heart_rate = result.HeartRate;
+                sensorData.spo2 = result.SPO2;
+                
+                hrDisplay.value = sensorData.heart_rate;
+                spo2Display.value = sensorData.spo2;
+
+                setResultState('success', `✅ Data Diterima: HR=${result.HeartRate}, SpO2=${result.SPO2}.<br>Silakan tekan 'PREDIKSI'.`);
+                predictButton.disabled = false;
+                
+            } catch (error) {
+                setResultState('error', 'Error Sensor: ' + error.message);
+                hrDisplay.value = '';
+                spo2Display.value = '';
+                sensorData = { heart_rate: null, spo2: null }; 
+            } finally {
+                getSensorButton.disabled = false;
+            }
+        }
+
+        // --- Event Listener Tombol Sensor ---
+        getSensorButton.addEventListener('click', getSensorData);
+
+        // --- Event Listener Tombol Prediksi (Submit Form) ---
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            if (sensorData.heart_rate === null || sensorData.spo2 === null) {
+                setResultState('error', 'Mohon tekan "UKUR & DAPATKAN DATA" terlebih dahulu.');
+                return;
+            }
+            
+            const berat = parseFloat(document.getElementById('berat_kg').value);
+            const tinggi_cm = parseFloat(document.getElementById('tinggi_cm').value);
+            
+            if (isNaN(berat) || isNaN(tinggi_cm) || tinggi_cm === 0) {
+                setResultState('error', 'Tinggi dan Berat Badan harus diisi dengan angka valid.');
+                return;
+            }
+            
+            const tinggi_m = tinggi_cm / 100;
+            const bmi_calculated = (berat / (tinggi_m * tinggi_m)).toFixed(2);
+            
+            const data = {
+                nama: document.getElementById('nama').value,
+                age: parseFloat(document.getElementById('age').value),
+                bmi: parseFloat(bmi_calculated),
+                gender: document.getElementById('gender').value,
+                heart_rate: sensorData.heart_rate,
+                spo2: sensorData.spo2,
+                activity: document.getElementById('activity').value,
+                smoking_status: document.getElementById('smoking_status').value
+            };
+
+            setResultState('loading', 'Memproses prediksi...');
+            saveButton.disabled = true;
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+
+                if (result.status === 'error') {
+                    throw new Error(result.message);
+                }
+
+                const resiko = result.prediction_result;
+                setResultState('success', `Resiko COPD untuk ${result.nama}: <br> <strong>${resiko}</strong>`);
+                
+                lastPredictionData = result;
+                saveButton.disabled = false;
+                
+            } catch (error) {
+                setResultState('error', 'Error Prediksi: ' + error.message);
+            }
+        });
+
+        // --- Event Listener Tombol Simpan ---
+        saveButton.addEventListener('click', async function() {
+            
+            if (!lastPredictionData.nama) {
+                setResultState('error', 'Tidak ada data prediksi untuk disimpan.');
+                return;
+            }
+            
+            setResultState('loading', 'Menyimpan data log...');
+
+            try {
+                const response = await fetch('/save_csv', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(lastPredictionData)
+                });
+                
+                const result = await response.json();
+
+                if (result.status === 'success') {
+                    setResultState('success', '✅ ' + result.message + '<br>Mengalihkan kembali ke halaman utama...');
+                    saveButton.disabled = true;
+                    predictButton.disabled = true;
+                    
+                    // Alihkan ke halaman utama setelah 2 detik
+                    setTimeout(() => {
+                        window.location.href = '/'; 
+                    }, 2000);
+
+                } else {
+                    throw new Error(result.message);
+                }
+
+            } catch (error) {
+                setResultState('error', 'Gagal menyimpan data: ' + error.message);
+            }
+        });
+    </script>
+</body>
+</html>

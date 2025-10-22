@@ -1,0 +1,3 @@
+Nama,age,bmi,gendera,heart_rate,predicted_activity_level,predicted_smoking_status,prediction_result,sp_o2,status
+mamat,14,28.3,0,105,,Never,32.41% (Resiko Rendah),97,success
+Azra,21,27.32,0,92,,Never,30.09% (Resiko Rendah),98,success
